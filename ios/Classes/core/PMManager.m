@@ -10,6 +10,7 @@
 #import "PMManager.h"
 #import "PMMD5Utils.h"
 #import "PMPathFilterOption.h"
+#import <AVFoundation/AVFoundation.h>
 
 @implementation PMManager {
     PMCacheContainer *cacheContainer;
@@ -851,6 +852,11 @@
         }
         exportSession.outputFileType = outputFileType;
         exportSession.outputURL = [NSURL fileURLWithPath:destination];
+
+        // Apply forSharing metadata filter to remove sensitive metadata like location data.
+        // https://developer.apple.com/documentation/avfoundation/avmetadataitemfilter/forsharing()
+        exportSession.metadataItemFilter = [AVMetadataItemFilter metadataItemFilterForSharing];
+
         [exportSession exportAsynchronouslyWithCompletionHandler:^{
             if (exportSession.status == AVAssetExportSessionStatusCompleted) {
                 NSString *result;
